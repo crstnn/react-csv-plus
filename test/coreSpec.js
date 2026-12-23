@@ -241,6 +241,23 @@ describe('In browser environment', () => {
       const firstLineOfCSV = arrays2csv(fixtures, headers).split(`\n`)[0];
       expect(firstLineOfCSV).toEqual(`"X","Y"`);
     });
+
+    it(`escapes quotes in values and headers`, () => {
+      const actual = arrays2csv([[`say "hi"`, 5]], [`5" pipe`, `n`]);
+      expect(actual).toEqual(`"5"" pipe","n"\n"say ""hi""","5"`);
+    });
+
+    it(`escapes a custom enclosing character`, () => {
+      expect(arrays2csv([[`it's "ok"`]], undefined, `,`, `'`)).toEqual(`'it''s "ok"'`);
+    });
+
+    it(`leaves values alone without an enclosing character`, () => {
+      expect(arrays2csv([[`say "hi"`, 5]], undefined, `,`, ``)).toEqual(`say "hi",5`);
+    });
+
+    it(`does not escape when escapeQuotes is false`, () => {
+      expect(arrays2csv([[`say ""hi""`]], undefined, `,`, `"`, false)).toEqual(`"say ""hi"""`);
+    });
   });
 
 

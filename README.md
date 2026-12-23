@@ -1,10 +1,11 @@
-[![Build Status](https://travis-ci.org/abdennour/react-csv.svg?branch=master)](https://travis-ci.org/abdennour/react-csv)
-[![Coverage Status](https://coveralls.io/repos/github/abdennour/react-csv/badge.svg?branch=master)](https://coveralls.io/github/abdennour/react-csv?branch=master)
+# react-csv-plus
 
-![](https://raw.githubusercontent.com/rathath/bucket/master/img/react-csv.png)
+A maintained fork of [react-csv](https://github.com/react-csv/react-csv).
 
-[![Build Status](https://travis-ci.org/abdennour/react-csv.svg?branch=master)](https://travis-ci.org/abdennour/react-csv)
-[![Coverage Status](https://coveralls.io/repos/github/abdennour/react-csv/badge.svg?branch=master)](https://coveralls.io/github/abdennour/react-csv?branch=master)
+Changes from 2.2.2:
+
+- Quotes in values and headers are escaped. If you already double them yourself, stop, or set `escapeQuotes={false}`.
+- `prop-types` is a dependency, so it no longer has to be installed separately.
 
 # Overview :
 
@@ -15,7 +16,7 @@ This data can be an array of arrays, an array of literal objects, or strings.
 # Example :
 
 ```js
-import { CSVLink, CSVDownload } from "react-csv";
+import { CSVLink, CSVDownload } from "react-csv-plus";
 
 const csvData = [
   ["firstname", "lastname", "email"],
@@ -33,13 +34,7 @@ For more examples, see [here 👈🏼](http://react-csv.github.io/react-csv/)
 # Install
 
 ```
-npm install react-csv --save;
-```
-
-Or for non-node developers, you can use CDN directly:
-
-```html
-<script src="https://cdn.rawgit.com/abdennour/react-csv/6424b500/cdn/react-csv-latest.min.js" type="text/javascript"></script>
+npm install react-csv-plus
 ```
 
 # Components:
@@ -130,7 +125,7 @@ If the header array is an array of strings, the header labels will be the same a
 Example:
 
 ```js
-import { CSVLink } from "react-csv";
+import { CSVLink } from "react-csv-plus";
 
 headers = [
   { label: "First Name", key: "firstname" },
@@ -172,7 +167,7 @@ Note: if at any point the nested keys passed do not exist then looks for key wit
 Following a request to add [this feature](https://github.com/react-csv/react-csv/issues/3) , from `1.0.1` release, `react-csv` supports `separator` props which is equals by default a comma `,` .
 
 ```js
-import { CSVLink } from "react-csv";
+import { CSVLink } from "react-csv-plus";
 
 <CSVLink data={array} separator={";"}>
     Download me
@@ -190,7 +185,7 @@ Following a request to add [this feature](https://github.com/react-csv/react-csv
 
 
 ```js
-import {CSVLink} from 'react-csv';
+import {CSVLink} from 'react-csv-plus';
 
 <CSVLink data={array} enclosingCharacter={`'`}>
     Download me
@@ -202,6 +197,10 @@ import {CSVLink} from 'react-csv';
  */
 
 ```
+
+### - **escapeQuotes** Props:
+
+Doubles any `enclosingCharacter` found inside a value, so `say "hi"` becomes `"say ""hi"""`. Defaults to `true`. String data is not affected.
 
 ## 1. CSVLink Component:
 
@@ -216,7 +215,7 @@ It does not accept only `data` and `headers` props, but it also renders all prop
 **example**
 
 ```js
-import { CSVLink } from "react-csv";
+import { CSVLink } from "react-csv-plus";
 
 <CSVLink
   data={data}
@@ -247,7 +246,7 @@ If it is defined, it means 3 things:
 1. 🔬 Sync + Proceed
 
 ```js
-import { CSVLink } from "react-csv";
+import { CSVLink } from "react-csv-plus";
 
 <CSVLink
   data={data}
@@ -262,7 +261,7 @@ import { CSVLink } from "react-csv";
 2. 🔬 Sync + Don't Proceed
 
 ```js
-import { CSVLink } from "react-csv";
+import { CSVLink } from "react-csv-plus";
 
 <CSVLink
   data={data}
@@ -278,7 +277,7 @@ import { CSVLink } from "react-csv";
 3. 🔬 Async + Proceed
 
 ```js
-import { CSVLink } from "react-csv";
+import { CSVLink } from "react-csv-plus";
 
 <CSVLink
   data={data}
@@ -296,7 +295,7 @@ import { CSVLink } from "react-csv";
 4. 🔬 Async + Don't Proceed
 
 ```js
-import { CSVLink } from "react-csv";
+import { CSVLink } from "react-csv-plus";
 
 <CSVLink
   data={data}
@@ -314,7 +313,7 @@ import { CSVLink } from "react-csv";
 - 🔬 Async + data function
 
 ```js
-import { CSVLink } from "react-csv";
+import { CSVLink } from "react-csv-plus";
 
 export default class DownloadUserCSVButton extends React.Component {
   constructor(props: {}) {
@@ -379,23 +378,9 @@ Thus, `target`, `specs` and `replace` Props are available .
 **example**
 
 ```js
-import { CSVDownload } from "react-csv";
+import { CSVDownload } from "react-csv-plus";
 
 <CSVDownload data={data} target="_blank" />;
-```
-
-For non-node developers, they have to use CDN version :
-
-```html
- <script src="https://cdn.rawgit.com/abdennour/react-csv/6424b500/cdn/react-csv-latest.min.js" type="text/javascript"></script>
-
- <script type="text/babel">
-   const {CSVDownload, CSVLink} = ReactCSV;// or window.ReactCSV
-
-   const element= (<CSVDownload data={data} target="_blank" />);
-
-   ReactDOM.render(element, document.querySelector('#app'));
- </script>
 ```
 
 # Contribution :
@@ -410,7 +395,6 @@ For non-node developers, they have to use CDN version :
 
 - `docker-compose run --rm npm run docgen` generates documentation in HTML output.
 
-- `docker-compose run --rm npm run cdn` generate a bundle to be used as CDN
 
 # Donation
 

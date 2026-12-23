@@ -104,6 +104,13 @@ describe('In browser environment', () => {
  
      })
  
+     it(`escapes quotes unless escapeQuotes is false`, () => {
+       const link = props => mount(<CSVLink data={[['5" pipe']]} {...props}>x</CSVLink>).find('a').get(0);
+       expect(link().getAttribute('href')).toContain('"5"" pipe"');
+       expect(link({ escapeQuotes: false }).getAttribute('href')).toContain('"5" pipe"');
+       expect(link({ escapeQuotes: false }).hasAttribute('escapequotes')).toBe(false);
+     });
+
      it(`generates "onClick" event for IE11 support`, () => {
        const wrapper = shallow( <CSVLink {...minProps}> here </CSVLink>);
        wrapper.find(`a`).simulate(`click`, { preventDefault() {}})
