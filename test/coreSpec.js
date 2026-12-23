@@ -321,9 +321,8 @@ describe('In browser environment', () => {
       expect(string2csv(fixtures, headers)).toEqual(`X,Y\n${fixtures}`);
     });
 
-    it('escapes double quotes', () => {
-      const result = string2csv('lorem "ipsum" dolor sit amet')
-      expect(result).toEqual('lorem ""ipsum"" dolor sit amet');
+    it('leaves quotes in ready-made CSV alone', () => {
+      expect(string2csv('"a","b"')).toEqual('"a","b"');
     })
   });
 

@@ -5,6 +5,13 @@ import {
   propTypes as commonPropTypes
 } from '../metaProps';
 
+// give a started download time to read the blob
+const revokeLater = uri => {
+  if (uri && uri.startsWith('blob:')) {
+    setTimeout(() => (window.URL || window.webkitURL).revokeObjectURL(uri), 40000);
+  }
+};
+
 /**
  *
  * @example ../../sample-site/csvlink.example.md
@@ -18,8 +25,49 @@ class CSVLink extends React.Component {
     this.buildURI = this.buildURI.bind(this);
   }
 
+  componentDidMount() {
+    this.updateHref();
+  }
+
+  componentDidUpdate() {
+    this.updateHref();
+  }
+
+  componentWillUnmount() {
+    revokeLater(this.uri);
+    this.uri = undefined;
+  }
+
   buildURI() {
     return buildURI(...arguments);
+  }
+
+  getURI(data) {
+    const { headers, separator, uFEFF, enclosingCharacter, escapeQuotes } = this.props;
+    return this.buildURI(data, uFEFF, headers, separator, enclosingCharacter, escapeQuotes);
+  }
+
+  // Set after mount, not in render, so it also works on server-rendered links
+  updateHref() {
+    const { data } = this.props;
+    const previous = this.uri;
+    this.uri = typeof data === 'function' ? undefined : this.getURI(data);
+    this.link.setAttribute('href', this.uri || '#');
+    revokeLater(previous);
+  }
+
+  download() {
+    const { data, filename } = this.props;
+    return Promise.resolve(typeof data === 'function' ? data() : data).then(result => {
+      const uri = this.getURI(result);
+      const link = document.createElement('a');
+      link.href = uri;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      revokeLater(uri);
+    });
   }
 
   /**
@@ -51,12 +99,15 @@ class CSVLink extends React.Component {
   }
 
   handleAsyncClick(event) {
+    event.preventDefault();
+
     const done = proceed => {
-      if (proceed === false) {
-        event.preventDefault();
+      if (proceed === false) return;
+      if (window.navigator.msSaveOrOpenBlob) {
+        this.handleLegacy(event, true);
         return;
       }
-      this.handleLegacy(event, true);
+      return this.download();
     };
 
     this.props.onClick(event, done);
@@ -68,6 +119,14 @@ class CSVLink extends React.Component {
       event.preventDefault();
       return;
     }
+    this.handleDownload(event);
+  }
+
+  handleDownload(event) {
+    if (typeof this.props.data === 'function') {
+      event.preventDefault();
+      return this.download();
+    }
     this.handleLegacy(event);
   }
 
@@ -78,7 +137,7 @@ class CSVLink extends React.Component {
           ? this.handleAsyncClick(event)
           : this.handleSyncClick(event);
       }
-      this.handleLegacy(event);
+      this.handleDownload(event);
     };
   }
 
@@ -97,16 +156,13 @@ class CSVLink extends React.Component {
       ...rest
     } = this.props;
 
-    const isNodeEnvironment = typeof window === 'undefined';
-    const href = isNodeEnvironment ? '' : this.buildURI(data, uFEFF, headers, separator, enclosingCharacter, escapeQuotes)
-
     return (
       <a
         download={filename}
         {...rest}
         ref={link => (this.link = link)}
         target="_self"
-        href={href}
+        href={undefined}
         onClick={this.handleClick()}
       >
         {children}
