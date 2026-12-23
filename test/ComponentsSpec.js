@@ -117,6 +117,62 @@ describe('In browser environment', () => {
        expect(wrapper.find(`a`).get(0).props).toContainKey('onClick');
      });
 
+     describe('clicking', () => {
+       let clicked;
+       const click = props => {
+         const event = { preventDefault: sinon.spy() };
+         mount(<CSVLink filename="a.csv" {...props}>x</CSVLink>).find('a').simulate('click', event);
+         return event;
+       };
+       const wait = () => new Promise(resolve => setTimeout(resolve));
+
+       beforeEach(() => {
+         clicked = [];
+         sinon.stub(window.HTMLAnchorElement.prototype, 'click', function () {
+           clicked.push([this.download, decodeURI(this.href).split('\uFEFF')[1]]);
+         });
+       });
+       afterEach(() => window.HTMLAnchorElement.prototype.click.restore());
+
+       it('lets the browser handle plain data', () => {
+         expect(click({ data: [['a']] }).preventDefault.called).toBe(false);
+         expect(clicked).toEqual([]);
+       });
+
+       it('calls a data function on click', () => {
+         const data = sinon.spy(() => [['a']]);
+         mount(<CSVLink data={data}>x</CSVLink>);
+         expect(data.called).toBe(false);
+         click({ data });
+         return wait().then(() => expect(clicked).toEqual([['a.csv', '"a"']]));
+       });
+
+       it('waits for async data', () => {
+         click({ data: () => Promise.resolve([['a']]) });
+         return wait().then(() => expect(clicked).toEqual([['a.csv', '"a"']]));
+       });
+
+       it('does not download when onClick returns false', () => {
+         click({ data: () => [['a']], onClick: () => false });
+         return wait().then(() => expect(clicked).toEqual([]));
+       });
+
+       it('waits for done with asyncOnClick', () => {
+         let done;
+         const event = click({ data: [['a']], asyncOnClick: true, onClick: (e, d) => { done = d; } });
+         expect(event.preventDefault.called).toBe(true);
+         return wait().then(() => {
+           expect(clicked).toEqual([]);
+           return done();
+         }).then(() => expect(clicked).toEqual([['a.csv', '"a"']]));
+       });
+
+       it('does not download after done(false)', () => {
+         click({ data: [['a']], asyncOnClick: true, onClick: (e, done) => done(false) });
+         return wait().then(() => expect(clicked).toEqual([]));
+       });
+     });
+
     describe('handleLegacy for IE11', () => {
       it('stops propagation and uses props for up-to-date values', () => {
         const data = 'Strongback,Tirimo';

@@ -76,7 +76,7 @@ export const jsons2csv = ((data, headers, separator, enclosingCharacter, escapeQ
 );
 
 export const string2csv = ((data, headers, separator, enclosingCharacter) =>
-  (headers) ? `${headers.join(separator)}\n${data}` : data.replace(/"/g, '""')
+  (headers) ? `${headers.join(separator)}\n${data}` : data
 );
 
 export const toCSV = (data, headers, separator, enclosingCharacter, escapeQuotes) => {
