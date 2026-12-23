@@ -51,39 +51,43 @@ export const getHeaderValue = (property, obj) => {
 export const elementOrEmpty = (element) =>
   (typeof element === 'undefined' || element === null) ? '' : element;
 
-export const joiner = ((data, separator = ',', enclosingCharacter = '"') => {
+// RFC 4180: a quote inside a quoted value is written twice
+const escapeQuote = (value, quote) => `${value}`.split(quote).join(quote + quote);
+
+export const joiner = ((data, separator = ',', enclosingCharacter = '"', escapeQuotes = true) => {
   return data
     .filter(e => e)
     .map(
       row => row
         .map((element) => elementOrEmpty(element))
+        .map(column => escapeQuotes ? escapeQuote(column, enclosingCharacter) : column)
         .map(column => `${enclosingCharacter}${column}${enclosingCharacter}`)
         .join(separator)
     )
     .join(`\n`);
 });
 
-export const arrays2csv = ((data, headers, separator, enclosingCharacter) =>
-  joiner(headers ? [headers, ...data] : data, separator, enclosingCharacter)
+export const arrays2csv = ((data, headers, separator, enclosingCharacter, escapeQuotes) =>
+  joiner(headers ? [headers, ...data] : data, separator, enclosingCharacter, escapeQuotes)
 );
 
-export const jsons2csv = ((data, headers, separator, enclosingCharacter) =>
-  joiner(jsons2arrays(data, headers), separator, enclosingCharacter)
+export const jsons2csv = ((data, headers, separator, enclosingCharacter, escapeQuotes) =>
+  joiner(jsons2arrays(data, headers), separator, enclosingCharacter, escapeQuotes)
 );
 
 export const string2csv = ((data, headers, separator, enclosingCharacter) =>
   (headers) ? `${headers.join(separator)}\n${data}` : data.replace(/"/g, '""')
 );
 
-export const toCSV = (data, headers, separator, enclosingCharacter) => {
-  if (isJsons(data)) return jsons2csv(data, headers, separator, enclosingCharacter);
-  if (isArrays(data)) return arrays2csv(data, headers, separator, enclosingCharacter);
+export const toCSV = (data, headers, separator, enclosingCharacter, escapeQuotes) => {
+  if (isJsons(data)) return jsons2csv(data, headers, separator, enclosingCharacter, escapeQuotes);
+  if (isArrays(data)) return arrays2csv(data, headers, separator, enclosingCharacter, escapeQuotes);
   if (typeof data === 'string') return string2csv(data, headers, separator);
   throw new TypeError(`Data should be a "String", "Array of arrays" OR "Array of objects" `);
 };
 
-export const buildURI = ((data, uFEFF, headers, separator, enclosingCharacter) => {
-  const csv = toCSV(data, headers, separator, enclosingCharacter);
+export const buildURI = ((data, uFEFF, headers, separator, enclosingCharacter, escapeQuotes) => {
+  const csv = toCSV(data, headers, separator, enclosingCharacter, escapeQuotes);
   const type = isSafari() ? 'application/csv' : 'text/csv';
   const blob = new Blob([uFEFF ? '\uFEFF' : '', csv], { type });
   const dataURI = `data:${type};charset=utf-8,${uFEFF ? '\uFEFF' : ''}${csv}`;

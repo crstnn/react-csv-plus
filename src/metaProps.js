@@ -11,7 +11,8 @@ export const propTypes = {
   uFEFF: bool,
   onClick: func,
   asyncOnClick: bool,
-  enclosingCharacter: string
+  enclosingCharacter: string,
+  escapeQuotes: bool
 };
 
 export const defaultProps = {
@@ -19,7 +20,8 @@ export const defaultProps = {
   filename: 'generatedBy_react-csv.csv',
   uFEFF: true,
   asyncOnClick: false,
-  enclosingCharacter: '"'
+  enclosingCharacter: '"',
+  escapeQuotes: true
 };
 
 export const PropsNotForwarded = [
