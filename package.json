@@ -3,6 +3,7 @@
   "version": "3.0.0",
   "description": "Build CSV files on the fly basing on Array/literal object of data ",
   "main": "index.js",
+  "types": "index.d.ts",
   "jsnext:main": "src/index.js",
   "scripts": {
     "cdn": "node cdn/generator.js",
